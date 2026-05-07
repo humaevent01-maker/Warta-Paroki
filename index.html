@@ -9,29 +9,40 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 
 <style>
+
 body{
-  margin:0;
-  background:#e9dccb;
-  font-family:Arial;
-  text-align:center;
+margin:0;
+font-family:Arial,sans-serif;
+background:#f1e6d6;
+text-align:center;
 }
 
 h1{
-  padding:15px;
-  color:#4e342e;
+padding:15px;
+font-size:22px;
+color:#5d4037;
 }
 
-#viewer{
-  width:100%;
+#pdf-viewer{
+padding-bottom:30px;
 }
 
 canvas{
-  width:95%;
-  margin:10px auto;
-  display:block;
-  box-shadow:0 4px 10px rgba(0,0,0,0.2);
-  border-radius:10px;
+width:95%;
+max-width:800px;
+margin:10px auto;
+display:block;
+background:white;
+border-radius:10px;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
 }
+
+.loading{
+padding:20px;
+font-size:18px;
+color:#5d4037;
+}
+
 </style>
 </head>
 
@@ -39,11 +50,15 @@ canvas{
 
 <h1>Warta Gereja Paroki</h1>
 
-<div id="viewer"></div>
+<div class="loading" id="loading">
+Loading PDF...
+</div>
+
+<div id="pdf-viewer"></div>
 
 <script>
 
-const url = 'Warta Paroki.pdf';
+const url = 'warta.pdf.pdf';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc =
 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
@@ -52,13 +67,15 @@ async function renderPDF() {
 
 const pdf = await pdfjsLib.getDocument(url).promise;
 
-const viewer = document.getElementById('viewer');
+document.getElementById('loading').style.display = 'none';
 
-for(let pageNum = 1; pageNum <= pdf.numPages; pageNum++){
+const viewer = document.getElementById('pdf-viewer');
+
+for(let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
 
 const page = await pdf.getPage(pageNum);
 
-const viewport = page.getViewport({ scale: 1.5 });
+const viewport = page.getViewport({ scale: 1.2 });
 
 const canvas = document.createElement('canvas');
 
@@ -73,7 +90,9 @@ await page.render({
 canvasContext: context,
 viewport: viewport
 }).promise;
+
 }
+
 }
 
 renderPDF();
